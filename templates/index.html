@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Number Guessing Game</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <div class="icon">🎯</div>
+
+    <h1>Number Guessing Game</h1>
+
+    <p class="subtitle">
+        Challenge yourself! Guess the secret number.
+    </p>
+
+    <div class="number-range">
+        Guess a number between <b>1 and 100</b>
+    </div>
+
+    <div class="chances-box">
+        <span>❤️ Chances Left</span>
+        <strong>{{ chances }} / 3</strong>
+    </div>
+
+    <div class="chance-dots">
+        {% for i in range(3) %}
+            {% if i < chances %}
+                <span class="dot active"></span>
+            {% else %}
+                <span class="dot"></span>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    {% if not game_over %}
+
+    <form method="POST">
+
+        <input
+            type="number"
+            name="guess"
+            min="1"
+            max="100"
+            placeholder="Enter your guess"
+            required
+            autofocus
+        >
+
+        <button type="submit" class="guess-btn">
+            Submit Guess 🚀
+        </button>
+
+    </form>
+
+    {% endif %}
+
+    <div class="message
+        {% if status == 'won' %}win
+        {% elif status == 'lost' %}lose
+        {% endif %}">
+
+        {{ message }}
+
+    </div>
+
+    {% if game_over %}
+
+    <form method="POST">
+        <input type="hidden" name="action" value="restart">
+
+        <button type="submit" class="restart-btn">
+            🔄 Play Again
+        </button>
+    </form>
+
+    {% endif %}
+
+    <div class="footer">
+        Good Luck! 🍀
+    </div>
+
+</div>
+
+</body>
+</html>
