@@ -1,94 +1,269 @@
 
 <!DOCTYPE html>
-<html>
-<head>
-    <title>Number Guessing Game</title>
+<html lang="en">
 
+<head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <title>Number Theory - Number Challenge</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-<div class="game-container">
+<div class="ambient ambient-one"></div>
+<div class="ambient ambient-two"></div>
 
-    <div class="icon">🎯</div>
+<main class="shell">
 
-    <h1>Number Guessing Game</h1>
+    <header class="brand-row">
 
-    <p class="subtitle">
-        Challenge yourself! Guess the secret number.
-    </p>
+        <div class="brand-mark">N<span>.</span></div>
 
-    <div class="number-range">
-        Guess a number between <b>1 and 100</b>
-    </div>
+        <div class="brand-copy">
+            <span class="brand-name">NUMBER THEORY</span>
+            <span class="brand-caption">A little game of logic</span>
+        </div>
 
-    <div class="chances-box">
-        <span>❤️ Chances Left</span>
-        <strong>{{ chances }} / 3</strong>
-    </div>
+        <div class="edition">EST. 2026</div>
 
-    <div class="chance-dots">
-        {% for i in range(3) %}
-            {% if i < chances %}
-                <span class="dot active"></span>
-            {% else %}
-                <span class="dot"></span>
-            {% endif %}
-        {% endfor %}
-    </div>
+    </header>
 
-    {% if not game_over %}
+    <section class="game-card">
 
-    <form method="POST">
+        <div class="card-topline">
+            <span class="live-dot"></span>
+            THE NUMBER CHALLENGE
+            <span class="topline-rule"></span>
+        </div>
 
-        <input
-            type="number"
-            name="guess"
-            min="1"
-            max="100"
-            placeholder="Enter your guess"
-            required
-            autofocus
-        >
+        {% if not level %}
 
-        <button type="submit" class="guess-btn">
-            Submit Guess 🚀
-        </button>
+        <div class="intro">
 
-    </form>
+            <p class="overline">THINK. GUESS. DISCOVER.</p>
 
-    {% endif %}
+            <h1>
+                Numbers have<br>
+                <em>a story to tell.</em>
+            </h1>
 
-    <div class="message
-        {% if status == 'won' %}win
-        {% elif status == 'lost' %}lose
-        {% endif %}">
+            <p class="intro-text">
+                Every clue leads to one number.
+                Choose your level, trust your instincts,
+                and see where your thinking takes you.
+            </p>
 
-        {{ message }}
+        </div>
 
-    </div>
+        <div class="section-heading">
+            <span>01</span>
+            <h2>Choose your difficulty</h2>
+        </div>
 
-    {% if game_over %}
+        <div class="level-list">
 
-    <form method="POST">
-        <input type="hidden" name="action" value="restart">
+            {% for key, item in levels.items() %}
 
-        <button type="submit" class="restart-btn">
-            🔄 Play Again
-        </button>
-    </form>
+            <form method="POST">
 
-    {% endif %}
+                <input type="hidden" name="action" value="start">
+                <input type="hidden" name="level" value="{{ key }}">
 
-    <div class="footer">
-        Good Luck! 🍀
-    </div>
+                <button class="level-option {{ key }}" type="submit">
 
-</div>
+                    <span class="level-index">
+                        {% if key == 'easy' %}01
+                        {% elif key == 'medium' %}02
+                        {% else %}03{% endif %}
+                    </span>
+
+                    <span class="level-info">
+                        <strong>{{ item.label }}</strong>
+                        <small>
+                            {{ item.range }} · {{ item.attempts }} chances
+                        </small>
+                    </span>
+
+                    <span class="level-arrow">↗</span>
+
+                </button>
+
+            </form>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="bottom-note">
+            <span>✦</span>
+            A fresh question awaits in every round
+        </div>
+
+        {% else %}
+
+        <div class="game-heading">
+
+            <div>
+
+                <p class="overline">YOUR CURRENT SESSION</p>
+
+                <h1>
+                    {{ level_label }} <em>level.</em>
+                </h1>
+
+                <p class="level-description">
+                    {{ level_range }}
+                </p>
+
+            </div>
+
+            <span class="level-pill {{ level }}">
+                {{ level_label|upper }}
+            </span>
+
+        </div>
+
+        <div class="progress-area">
+
+            <div class="progress-label">
+
+                <span>CHANCES REMAINING</span>
+
+                <strong>
+                    {{ attempts_left }}
+                    <small>/ {{ total_attempts }}</small>
+                </strong>
+
+            </div>
+
+            <div class="progress-track">
+
+                #error for vs code 
+                <span style="width: {{ (attempts_left / total_attempts * 100) if total_attempts else 0 }}%"></span>
+
+            </div>
+
+        </div>
+
+        <section class="clue-panel">
+
+            <div class="clue-meta">
+
+                <span class="clue-symbol">✳</span>
+                <span>THE CLUE</span>
+                <span class="clue-number">NO. 01</span>
+
+            </div>
+
+            <h2>{{ question.text }}</h2>
+
+            <p class="clue-footnote">
+                Read carefully. There is only one correct number.
+            </p>
+
+        </section>
+
+        {% if not game_over %}
+
+        <form method="POST" class="answer-form">
+
+            <input type="hidden" name="action" value="answer">
+
+            <label for="guess">YOUR ANSWER</label>
+
+            <div class="answer-row">
+
+                <input
+                    id="guess"
+                    type="number"
+                    name="guess"
+                    placeholder="Enter a number"
+                    required
+                    autofocus
+                >
+
+                <button type="submit" class="submit-btn">
+                    SUBMIT <span>→</span>
+                </button>
+
+            </div>
+
+        </form>
+
+        <details class="hint-box">
+
+            <summary>
+                <span>Need a little direction?</span>
+                <span class="hint-plus">+</span>
+            </summary>
+
+            <p>{{ question.hint }}</p>
+
+        </details>
+
+        {% endif %}
+
+        {% if message %}
+
+        <div class="message {{ status }}">
+
+            <span class="message-mark">
+                {% if status == 'won' %}✓
+                {% elif status == 'lost' %}×
+                {% else %}i{% endif %}
+            </span>
+
+            <span>{{ message }}</span>
+
+        </div>
+
+        {% endif %}
+
+        {% if game_over %}
+
+        <form method="POST">
+
+            <input type="hidden" name="action" value="new_round">
+
+            <button class="next-btn" type="submit">
+                NEXT QUESTION <span>↗</span>
+            </button>
+
+        </form>
+
+        {% endif %}
+
+        <form method="POST" class="change-form">
+
+            <input type="hidden" name="action" value="change_level">
+
+            <button class="back-btn" type="submit">
+                ← &nbsp; Change difficulty
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    </section>
+
+    <footer class="site-footer">
+
+        <span>MADE FOR CURIOUS MINDS</span>
+        <span>TAKE YOUR TIME · THINK CLEARLY</span>
+
+    </footer>
+
+</main>
 
 </body>
 </html>
